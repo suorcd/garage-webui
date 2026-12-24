@@ -446,7 +446,8 @@ type authStatus struct {
 }
 
 func (c *Auth) GetStatus(w http.ResponseWriter, r *http.Request) {
-	enabled := utils.GetEnv("AUTH_USER_PASS", "") != ""
+	authDisabled := utils.GetEnv("AUTH_DISABLED", "") == "true"
+	enabled := utils.GetEnv("AUTH_USER_PASS", "") != "" && !authDisabled
 	status := authStatus{
 		Enabled:       enabled,
 		Authenticated: !enabled,
@@ -455,7 +456,7 @@ func (c *Auth) GetStatus(w http.ResponseWriter, r *http.Request) {
 		status.Role = "admin"
 	}
 
-	if authSession, ok := utils.Session.Get(r, "authenticated").(bool); ok && authSession {
+	if authSession, ok := utils.Session.Get(r, "authenticated").(bool); ok && authSession && !authDisabled {
 		status.Authenticated = true
 		if role, ok := utils.Session.Get(r, "role").(string); ok {
 			status.Role = role

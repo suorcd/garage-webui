@@ -11,12 +11,12 @@ func AuthMiddleware(next http.Handler) http.Handler {
 	authDisabled := utils.GetEnv("AUTH_DISABLED", "") == "true"
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if authData == "" {
-			if authDisabled {
-				next.ServeHTTP(w, r)
-				return
-			}
+		if authDisabled {
+			next.ServeHTTP(w, r)
+			return
+		}
 
+		if authData == "" {
 			utils.ResponseErrorStatus(w, errors.New("authentication is not configured"), http.StatusUnauthorized)
 			return
 		}
