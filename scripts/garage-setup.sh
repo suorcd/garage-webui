@@ -73,7 +73,7 @@ wait_for_server() {
 wait_for_admin() {
   local attempts=120
   for ((i = 1; i <= attempts; i++)); do
-    if admin_get "/v2/ListBuckets" >/dev/null 2>&1; then
+    if admin_get "/v2/GetClusterStatus" >/dev/null 2>&1; then
       return 0
     fi
     sleep 0.5
@@ -129,7 +129,7 @@ set_bucket() {
     return 1
   fi
 
-  if ! bucket_json="$(admin_get "/v2/GetBucketInfo?id=$BUCKET_NAME")"; then
+  if ! bucket_json="$(admin_get "/v2/GetBucketInfo?globalAlias=$BUCKET_NAME")"; then
     echo "error: could not read bucket $BUCKET_NAME from $ADMIN_URL" >&2
     return 1
   fi

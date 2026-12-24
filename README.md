@@ -17,7 +17,7 @@ A simple admin web UI for [Garage](https://garagehq.deuxfleurs.fr/), a self-host
 
 ## Garage compatibility
 
-The UI supports Garage 2.4.1 and 2.5.0. See [misc/GARAGE-COMPATIBILITY.md](misc/GARAGE-COMPATIBILITY.md) for the matrix and the decision on unused admin routes.
+The UI supports Garage 2.4.1, 2.5.0, and 2.6.0. See [misc/GARAGE-COMPATIBILITY.md](misc/GARAGE-COMPATIBILITY.md) for the matrix and the decision on unused admin routes.
 
 ## Installation
 
@@ -48,7 +48,7 @@ If you install Garage using Docker, you can install this web UI alongside Garage
 ```yml
 services:
   garage:
-    image: dxflrs/garage:v2.5.0
+    image: dxflrs/garage:v2.6.0
     container_name: garage
     volumes:
       - ./garage.toml:/etc/garage.toml
