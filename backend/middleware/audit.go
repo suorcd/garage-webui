@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"khairul169/garage-webui/utils"
@@ -56,6 +58,18 @@ func auditUser(r *http.Request) string {
 	return user
 }
 
+var auditOutputMu sync.Mutex
+
+func writeAuditLine(data []byte) {
+	auditOutputMu.Lock()
+	defer auditOutputMu.Unlock()
+
+	line := append(data, '\n')
+	if _, err := os.Stdout.Write(line); err != nil {
+		log.Printf("cannot write the audit event: %v", err)
+	}
+}
+
 // AuditMiddleware writes one JSON line for each state-changing request.
 // A read-only request is not an audit event.
 func AuditMiddleware(next http.Handler) http.Handler {
@@ -86,6 +100,6 @@ func AuditMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-		log.Println(string(data))
+		writeAuditLine(data)
 	})
 }
