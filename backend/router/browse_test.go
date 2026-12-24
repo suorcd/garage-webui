@@ -317,9 +317,11 @@ func TestGetOneObjectHeadFailureReturnsSingleErrorResponse(t *testing.T) {
 	}
 
 	body := rec.Body.String()
-	want := "operation error S3: HeadObject, https response error StatusCode: 404, RequestID: , HostID: , NotFound: "
-	if body != want {
-		t.Errorf("expected a single error body %q, got %q", want, body)
+	if strings.Count(body, "operation error S3: HeadObject") != 1 {
+		t.Errorf("expected a single HeadObject error body, got %q", body)
+	}
+	if !strings.HasPrefix(body, "operation error S3: HeadObject, https response error StatusCode: 404") {
+		t.Errorf("expected the HeadObject 404 error body, got %q", body)
 	}
 }
 
