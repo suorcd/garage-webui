@@ -1,4 +1,4 @@
-import { DeepPartial, useForm, useWatch } from "react-hook-form";
+import { DeepPartial, Resolver, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { QuotaSchema, quotaSchema } from "../schema";
 import { useEffect, useRef } from "react";
@@ -12,7 +12,7 @@ const QuotaSection = () => {
   const { bucket: data } = useBucketContext();
 
   const form = useForm<QuotaSchema>({
-    resolver: zodResolver(quotaSchema),
+    resolver: zodResolver(quotaSchema) as Resolver<QuotaSchema>,
     mode: "onChange",
   });
   const isEnabled = useWatch({ control: form.control, name: "enabled" });
