@@ -9,7 +9,7 @@ ARCHITECTURES="386 amd64 arm arm64"
 
 echo "Building version $VERSION"
 
-npm run build
+pnpm run build
 cd backend && rm -rf dist && mkdir -p dist && rm -rf ./ui/dist && cp -r ../dist ./ui/dist
 
 for PLATFORM in $PLATFORMS; do

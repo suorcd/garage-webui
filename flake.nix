@@ -2,7 +2,7 @@
   description = "Garage Web UI - an admin web UI for Garage object storage";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/master";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -101,7 +101,7 @@
           inherit version;
           src = lib.cleanSource ./backend;
 
-          vendorHash = "sha256-yYsBrABb0hrAMlwwpEIYDUg/FBRE9ENVDZJUPgVW1VE=";
+          vendorHash = "sha256-s7qyv549qT3nK3/nIFQnvFgah0K81BTiC4DD1mZp0gg=";
           subPackages = [ "." ];
           tags = [ "prod" ];
           env = {
