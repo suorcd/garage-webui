@@ -25,10 +25,8 @@ func lifecycleRulesFromS3(rules []types.LifecycleRule) []schema.LifecycleRule {
 			ID:     aws.ToString(rule.ID),
 			Status: string(rule.Status),
 		}
-		if rule.Filter != nil {
-			if prefix, ok := rule.Filter.(*types.LifecycleRuleFilterMemberPrefix); ok {
-				entry.Filter = &schema.LifecycleFilter{Prefix: prefix.Value}
-			}
+		if rule.Filter != nil && rule.Filter.Prefix != nil {
+			entry.Filter = &schema.LifecycleFilter{Prefix: aws.ToString(rule.Filter.Prefix)}
 		}
 		if rule.Expiration != nil {
 			expiration := &schema.LifecycleExpiration{
@@ -59,9 +57,9 @@ func lifecycleRulesToS3(rules []schema.LifecycleRule) ([]types.LifecycleRule, er
 			return nil, fmt.Errorf("rule %q has an invalid status %q", entry.ID, entry.Status)
 		}
 
-		var filter types.LifecycleRuleFilter = &types.LifecycleRuleFilterMemberPrefix{Value: ""}
+		filter := &types.LifecycleRuleFilter{Prefix: aws.String("")}
 		if entry.Filter != nil {
-			filter = &types.LifecycleRuleFilterMemberPrefix{Value: entry.Filter.Prefix}
+			filter = &types.LifecycleRuleFilter{Prefix: aws.String(entry.Filter.Prefix)}
 		}
 
 		rule := types.LifecycleRule{

@@ -1,8 +1,13 @@
 {
   "name": "garage-webui",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.2",
   "type": "module",
+  "packageManager": "pnpm@10.34.7",
+  "engines": {
+    "node": "22.24.0",
+    "pnpm": "10.34.7"
+  },
   "scripts": {
     "dev:client": "vite",
     "build": "tsc -b && vite build",
@@ -11,7 +16,7 @@
     "test:coverage": "vitest run --coverage",
     "preview": "vite preview",
     "dev:server": "cd backend && AUTH_DISABLED=${AUTH_DISABLED:-true} air",
-    "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\""
+    "dev": "concurrently \"pnpm run dev:client\" \"pnpm run dev:server\""
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

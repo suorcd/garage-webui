@@ -24,11 +24,19 @@ func isReadOnlyRequest(r *http.Request) bool {
 }
 
 // WriteAccessMiddleware rejects state-changing requests from a read-only
-// session. Read requests pass through. A session without a role is an
-// admin session from before the role existed, so it keeps write access.
+// session. Read requests pass through. Logout is allowed because it only
+// destroys the session and changes no Garage state. A session without a role
+// is an admin session from before the role existed, so it keeps write access.
 func WriteAccessMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if isReadOnlyRequest(r) {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		// Keep logout out of isReadOnlyRequest: the audit middleware uses
+		// that helper and must still audit logout requests.
+		if r.Method == http.MethodPost && r.URL.Path == "/auth/logout" {
 			next.ServeHTTP(w, r)
 			return
 		}

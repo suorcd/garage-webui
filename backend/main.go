@@ -33,15 +33,16 @@ func validateGarageConfig() error {
 
 // validateAuthConfig checks the admin and read-only login values.
 func validateAuthConfig(authUserPass, authReadOnly string, authDisabled bool) error {
+	if authDisabled {
+		return nil
+	}
+
 	if authUserPass == "" {
-		if !authDisabled {
-			return errors.New("AUTH_USER_PASS is not set. Set AUTH_USER_PASS, or set AUTH_DISABLED=true for local development.")
-		}
-	} else {
-		parts := strings.SplitN(authUserPass, ":", 2)
-		if len(parts) < 2 || parts[0] == "" || parts[1] == "" {
-			return errors.New("AUTH_USER_PASS must use the format username:password_hash.")
-		}
+		return errors.New("AUTH_USER_PASS is not set. Set AUTH_USER_PASS, or set AUTH_DISABLED=true for local development.")
+	}
+	parts := strings.SplitN(authUserPass, ":", 2)
+	if len(parts) < 2 || parts[0] == "" || parts[1] == "" {
+		return errors.New("AUTH_USER_PASS must use the format username:password_hash.")
 	}
 
 	if authReadOnly != "" {
@@ -125,7 +126,7 @@ func main() {
 	if err := validateAuthConfig(authUserPass, authReadOnly, authDisabled); err != nil {
 		log.Fatal(err)
 	}
-	if authUserPass == "" && authDisabled {
+	if authDisabled {
 		log.Println("WARNING: authentication is disabled. Any client can use the admin API.")
 	}
 
