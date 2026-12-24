@@ -4,16 +4,16 @@ This file records the supported Garage versions and the decision on admin API ro
 
 ## Supported versions
 
-Source: the Garage 2.4.1 and 2.5.0 admin API source files. The deployment runs Garage 2.5.0.
+Source: the Garage 2.4.1, 2.5.0, and 2.6.0 admin API source files. The Compose stack runs Garage 2.6.0.
 
-| Capability | Garage 2.4.1 | Garage 2.5.0 |
-| --- | --- | --- |
-| Bucket, key, cluster, and browse screens | Yes | Yes |
-| CORS settings | Yes | Yes |
-| Lifecycle rules | Yes | Yes |
-| Presigned download links | Yes | Yes |
-| Key createBucket readback | Yes (via `GetKeyInfo`) | Yes (via `ListKeysInfo`) |
-| Key list identifier | `id` from `ListKeys` | `accessKeyId` from `ListKeysInfo` |
+| Capability | Garage 2.4.1 | Garage 2.5.0 | Garage 2.6.0 |
+| --- | --- | --- | --- |
+| Bucket, key, cluster, and browse screens | Yes | Yes | Yes |
+| CORS settings | Yes | Yes | Yes |
+| Lifecycle rules | Yes | Yes | Yes |
+| Presigned download links | Yes | Yes | Yes |
+| Key createBucket readback | Yes (via `GetKeyInfo`) | Yes (via `ListKeysInfo`) | Yes (via `ListKeysInfo`) |
+| Key list identifier | `id` from `ListKeys` | `accessKeyId` from `ListKeysInfo` | `accessKeyId` from `ListKeysInfo` |
 
 Garage 2.4.1 has no `ListKeysInfo`. The keys screen falls back to `ListKeys` and reads each key's permissions from `GetKeyInfo`.
 
@@ -21,7 +21,7 @@ The two key list routes name the identifier differently. `ListKeys` answers with
 
 ## Admin API routes used by the UI
 
-The UI uses these routes. They exist in Garage 2.4.1 and 2.5.0.
+The UI uses these routes. They exist in Garage 2.4.1, 2.5.0, and 2.6.0.
 
 - `GET /v2/GetClusterStatus`
 - `GET /v2/GetClusterLayout`
@@ -40,7 +40,7 @@ The UI uses these routes. They exist in Garage 2.4.1 and 2.5.0.
 - CORS and lifecycle S3 requests through the per-bucket S3 credentials
 - Presigned GET URLs through the per-bucket S3 credentials
 
-Garage 2.5.0 adds `ListBucketsInfo` and `ListKeysInfo`. The UI uses `ListKeysInfo` when it is present.
+Garage 2.5.0 adds `ListBucketsInfo` and `ListKeysInfo`. The UI uses `ListKeysInfo` when it is present. Garage 2.6.0 keeps both routes. Garage 2.6.0 rejects a bucket name in `GetBucketInfo?id=`, so the development setup script reads the bucket by global alias.
 
 ## Routes not used
 
@@ -62,9 +62,20 @@ The CORS routes and rule shape are present in both versions. The UI uses the sam
 ## Admin API changes
 
 Garage 2.5.0 adds `ListBucketsInfo` and `ListKeysInfo`. It removes none of the routes that the UI uses.
-No admin API route used by the UI was deprecated in 2.5.0.
+Garage 2.6.0 keeps the routes that the UI uses.
+No admin API route used by the UI was deprecated in 2.5.0 or 2.6.0.
+
+## Garage 2.6.0 verification
+
+On 2026-12-24, a local Garage 2.6.0 node passed these UI backend flows:
+
+- Admin and proxy routes: `GetClusterStatus`, `GetClusterLayout`, `GetClusterHealth`, `GetNodeInfo`, `ListBuckets`, `GetBucketInfo`, `ListKeys`, `ListKeysInfo`, `GetKeyInfo`, `CreateKey`, `ImportKey`, `UpdateKey`, `DeleteKey`, `AllowBucketKey`, `DenyBucketKey`, `AddBucketAlias`, `RemoveBucketAlias`, `CreateBucket`, and `DeleteBucket`.
+- Browse: list, upload, view, and delete an object.
+- CORS: get, put, get, and delete.
+- Lifecycle: get, put, get, and delete.
+- Presigned download: create a link and download the object.
 
 ## Decision
 
 Keep the current feature set. Do not add the unused admin routes until a user need and a clear flow exist.
-Garage 2.4.1 and 2.5.0 both stay usable. Garage 2.5.0 fetches the key list in one `ListKeysInfo` request.
+Garage 2.4.1, 2.5.0, and 2.6.0 all stay usable. Garage 2.5.0 and 2.6.0 fetch the key list in one `ListKeysInfo` request.
