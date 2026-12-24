@@ -2,7 +2,7 @@ import Button from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { Modal } from "react-daisyui";
-import { useForm, useWatch } from "react-hook-form";
+import { Resolver, useForm, useWatch } from "react-hook-form";
 import { createDisclosure } from "@/lib/disclosure";
 import { createKeySchema, CreateKeySchema } from "../schema";
 import { InputField } from "@/components/ui/input";
@@ -23,7 +23,7 @@ const CreateKeyDialog = () => {
   const [dialog] = useState(() => createDisclosure());
   const { dialogRef, isOpen } = dialog.use();
   const form = useForm<CreateKeySchema>({
-    resolver: zodResolver(createKeySchema),
+    resolver: zodResolver(createKeySchema) as Resolver<CreateKeySchema>,
     defaultValues: {
       name: "",
       createBucket: false,

@@ -49,7 +49,7 @@
             inherit version src;
             pnpm = pkgs.pnpm_10;
             fetcherVersion = 5;
-            hash = "sha256-7dx6xNeH7hFgFlAQW/tUYj+rLtC418RjaewHazSUc7U=";
+            hash = "sha256-d4q31kcPESbo8e8xVi8gHNGLSUCXyNEab3D+Er14kF0=";
           };
 
           buildPhase = ''

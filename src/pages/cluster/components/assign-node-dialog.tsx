@@ -1,6 +1,6 @@
 import { Button, Checkbox, Input, Modal, Select } from "react-daisyui";
 import { useAssignNode, useClusterLayout, useClusterStatus } from "../hooks";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, Resolver, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   AssignNodeSchema,
@@ -32,7 +32,7 @@ const AssignNodeDialog = () => {
   const queryClient = useQueryClient();
 
   const form = useForm<AssignNodeSchema>({
-    resolver: zodResolver(assignNodeSchema),
+    resolver: zodResolver(assignNodeSchema) as Resolver<AssignNodeSchema>,
     defaultValues,
   });
   const isGateway = useWatch({ control: form.control, name: "isGateway" });
