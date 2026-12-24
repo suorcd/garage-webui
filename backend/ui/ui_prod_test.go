@@ -156,6 +156,44 @@ func TestServeUICacheControl(t *testing.T) {
 	}
 }
 
+func TestServeUISecurityHeaders(t *testing.T) {
+	t.Setenv("BASE_PATH", "/sub")
+
+	mux := http.NewServeMux()
+	ServeUI(mux)
+
+	name := entryJSName(t)
+	for _, path := range []string{"/sub/", "/sub/assets/" + name} {
+		code, _, header := get(t, mux, path)
+		if code != http.StatusOK {
+			t.Fatalf("GET %s: expected status 200, got %d", path, code)
+		}
+
+		want := map[string]string{
+			"X-Content-Type-Options": "nosniff",
+			"X-Frame-Options":        "DENY",
+			"Referrer-Policy":        "no-referrer",
+		}
+		for name, value := range want {
+			if got := header.Get(name); got != value {
+				t.Errorf("GET %s: expected %s %q, got %q", path, name, value, got)
+			}
+		}
+
+		csp := header.Get("Content-Security-Policy")
+		for _, directive := range []string{
+			"default-src 'self'",
+			"script-src 'self' 'unsafe-inline'",
+			"style-src 'self' 'unsafe-inline'",
+			"frame-ancestors 'none'",
+		} {
+			if !strings.Contains(csp, directive) {
+				t.Errorf("GET %s: expected CSP %q, got %q", path, directive, csp)
+			}
+		}
+	}
+}
+
 func TestServeUIFallsBackToIndexForDeepPaths(t *testing.T) {
 	t.Setenv("BASE_PATH", "/sub")
 

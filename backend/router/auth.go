@@ -42,6 +42,13 @@ type loginLimiter struct {
 	ipAttempts map[string]*ipAttemptRecord
 }
 
+var comparePassword = bcrypt.CompareHashAndPassword
+
+// dummyPasswordHash is a valid cost-10 bcrypt hash. The login handler
+// compares against it for an unknown username so the unknown-user path runs
+// the same bcrypt step as the known-user path.
+var dummyPasswordHash = []byte("$2a$10$q0nflrHzJSt/s/xoVZ8AWeNx1r67vqkrpjRCsl3vNGc.Mc/mri.ri")
+
 var loginLimits = &loginLimiter{
 	records:    map[string]*loginRecord{},
 	ipAttempts: map[string]*ipAttemptRecord{},
@@ -353,6 +360,7 @@ func configuredLogins() []loginCredential {
 }
 
 func (c *Auth) Login(w http.ResponseWriter, r *http.Request) {
+	utils.SetNoStore(w)
 	ip := c.clientIP(r)
 
 	// The coarse counter bounds every attempt from one IP, including
@@ -409,7 +417,12 @@ func (c *Auth) Login(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if matched == nil || bcrypt.CompareHashAndPassword([]byte(matched.hash), []byte(body.Password)) != nil {
+	hash := dummyPasswordHash
+	if matched != nil {
+		hash = []byte(matched.hash)
+	}
+	valid := comparePassword(hash, []byte(body.Password)) == nil
+	if matched == nil || !valid {
 		loginLimits.Fail(key)
 		time.Sleep(loginFailureDelay)
 		utils.ResponseErrorStatus(w, errors.New("invalid username or password"), http.StatusUnauthorized)
@@ -431,6 +444,7 @@ func (c *Auth) Login(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c *Auth) Logout(w http.ResponseWriter, r *http.Request) {
+	utils.SetNoStore(w)
 	if err := utils.Session.Destroy(r); err != nil {
 		utils.ResponseError(w, err)
 		return
@@ -446,6 +460,7 @@ type authStatus struct {
 }
 
 func (c *Auth) GetStatus(w http.ResponseWriter, r *http.Request) {
+	utils.SetNoStore(w)
 	authDisabled := utils.GetEnv("AUTH_DISABLED", "") == "true"
 	enabled := utils.GetEnv("AUTH_USER_PASS", "") != "" && !authDisabled
 	status := authStatus{

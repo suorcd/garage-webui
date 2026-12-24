@@ -24,6 +24,7 @@ type presignResponse struct {
 }
 
 func (b *BucketPresign) Post(w http.ResponseWriter, r *http.Request) {
+	utils.SetNoStore(w)
 	var request presignRequest
 	body := http.MaxBytesReader(w, r.Body, 64<<10)
 	if err := json.NewDecoder(body).Decode(&request); err != nil {
