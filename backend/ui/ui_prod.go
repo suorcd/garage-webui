@@ -12,6 +12,8 @@ import (
 	"path"
 	"regexp"
 	"strings"
+
+	"khairul169/garage-webui/utils"
 )
 
 //go:embed dist
@@ -42,6 +44,9 @@ func ServeUI(mux *http.ServeMux) {
 	basePath := normalizeBasePath(os.Getenv("BASE_PATH"))
 
 	mux.Handle(basePath+"/", http.StripPrefix(basePath, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		utils.SetSecurityHeaders(w)
+		utils.SetUIContentSecurityPolicy(w)
+
 		_path := path.Clean(r.URL.Path)[1:]
 
 		// A missing asset is a broken build. Return 404 instead of the

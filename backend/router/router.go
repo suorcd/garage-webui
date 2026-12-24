@@ -56,5 +56,5 @@ func HandleApiRouter() http.Handler {
 	router.HandleFunc("/", ProxyHandler)
 
 	mux.Handle("/", middleware.AuthMiddleware(middleware.AuditMiddleware(middleware.WriteAccessMiddleware(router))))
-	return middleware.CSRFMiddleware(mux)
+	return middleware.SecurityHeadersMiddleware(middleware.CSRFMiddleware(mux))
 }
