@@ -6,7 +6,7 @@ WORKDIR /app
 # docker build --build-arg VITE_BASE_PATH=/sub .
 ARG VITE_BASE_PATH=""
 
-RUN npm install -g pnpm@10.34.7
+RUN npm install -g pnpm@10.34.10
 
 COPY package.json pnpm-lock.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile

@@ -24,6 +24,14 @@
         pkgs = import nixpkgs { inherit system; };
         inherit (pkgs) lib;
 
+        # The script scripts/fix-pnpm-hash.sh updates pnpmHash when Renovate changes the version.
+        pnpmHash = "sha256-4eN5IR1SxVFXEhLBTsXe9d5mNMo4M+UiCIrg75t5a8k=";
+        pnpm = pkgs.pnpm_10.override {
+          # renovate: datasource=npm depName=pnpm
+          version = "10.34.10";
+          hash = pnpmHash;
+        };
+
         version = (builtins.fromJSON (builtins.readFile ./package.json)).version;
         src = lib.cleanSource ./.;
 
@@ -38,16 +46,15 @@
           # frontend.overrideAttrs { VITE_BASE_PATH = "/sub"; }
           VITE_BASE_PATH = "";
 
-          nativeBuildInputs = with pkgs; [
-            nodejs_22
-            pnpm_10
-            pnpmConfigHook
+          nativeBuildInputs = [
+            pkgs.nodejs_22
+            pnpm
+            pkgs.pnpmConfigHook
           ];
 
           pnpmDeps = pkgs.fetchPnpmDeps {
             pname = "garage-webui";
-            inherit version src;
-            pnpm = pkgs.pnpm_10;
+            inherit version src pnpm;
             fetcherVersion = 5;
             hash = "sha256-d4q31kcPESbo8e8xVi8gHNGLSUCXyNEab3D+Er14kF0=";
           };
@@ -154,15 +161,15 @@
         };
 
         devShells.default = pkgs.mkShell {
-          packages = with pkgs; [
-            air
-            curl
-            garage_2
-            go
-            gopls
-            jq
-            nodejs_22
-            pnpm_10
+          packages = [
+            pkgs.air
+            pkgs.curl
+            pkgs.garage_2
+            pkgs.go
+            pkgs.gopls
+            pkgs.jq
+            pkgs.nodejs_22
+            pnpm
           ];
 
           shellHook = ''

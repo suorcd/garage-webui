@@ -7,6 +7,28 @@
   "nix": {
     "enabled": true
   },
+  "customManagers": [
+    {
+      "description": "Update the pnpm version in the Dockerfile",
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": [
+        "RUN npm install -g pnpm@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "pnpm",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "description": "Update the pinned pnpm version in the flake",
+      "customType": "regex",
+      "managerFilePatterns": ["/^flake\\.nix$/"],
+      "matchStrings": [
+        "# renovate: datasource=npm depName=pnpm\\n\\s*version = \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\";"
+      ],
+      "depNameTemplate": "pnpm",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Group Go minor and patch updates",
@@ -19,6 +41,11 @@
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "npm minor and patch updates"
+    },
+    {
+      "description": "Group pnpm toolchain updates across package.json, the Dockerfile, and flake.nix",
+      "matchPackageNames": ["pnpm"],
+      "groupName": "pnpm toolchain"
     },
     {
       "description": "Group GitHub Actions updates and pin to digests",
