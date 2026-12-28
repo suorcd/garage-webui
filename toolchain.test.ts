@@ -45,21 +45,26 @@ describe("toolchain versions", () => {
       packageManager?: string;
       engines?: { node?: string; pnpm?: string };
     };
-    expect(pkg.packageManager).toBe("pnpm@10.34.7");
-    expect(pkg.engines).toEqual({ node: "22.24.0", pnpm: "10.34.7" });
+    expect(pkg.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+$/);
+    const pnpmVersion = (pkg.packageManager ?? "").replace(/^pnpm@/, "");
+    expect(pkg.engines).toEqual({ node: "22.24.0", pnpm: pnpmVersion });
 
     const ci = read("./.github/workflows/ci.yml");
     expect(ci).toContain('node-version: "22.24.0"');
-    expect(ci).toContain('version: "10.34.7"');
+    expect(ci).toContain("uses: pnpm/action-setup@");
+    expect(ci).not.toMatch(
+      /pnpm\/action-setup@[\s\S]*?\n\s+with:\s*\n\s+version:/,
+    );
 
     const docker = read("./Dockerfile");
     expect(docker).toMatch(/FROM node:22\.24\.0-slim@sha256:[0-9a-f]{64}/);
-    expect(docker).toContain("npm install -g pnpm@10.34.7");
+    expect(docker).toContain(`npm install -g pnpm@${pnpmVersion}`);
     expect(docker).not.toContain("@latest");
 
     const flake = read("./flake.nix");
     expect(flake).toContain("nodejs_22");
     expect(flake).toContain("pnpm_10");
+    expect(flake).toContain(`version = "${pnpmVersion}";`);
   });
 
   it("uses pnpm only in project scripts", () => {
